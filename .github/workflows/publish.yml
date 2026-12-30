@@ -20,14 +20,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Is GitHub Pages turned on?
-        id: pages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          on=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
-          echo "on=$on" >> "$GITHUB_OUTPUT"
-          [ "$on" = true ] || echo "::notice::GitHub Pages is off, so nothing was published. Turn it on in Settings > Pages (Source: GitHub Actions), then run this workflow again."
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -37,12 +29,9 @@ jobs:
           pip install -q 'pandas>=2.2' tzdata
           python scripts/tripdata.py
           python scripts/web_data.py
-      - if: steps.pages.outputs.on == 'true'
-        uses: actions/configure-pages@v5
-      - if: steps.pages.outputs.on == 'true'
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - if: steps.pages.outputs.on == 'true'
-        id: deploy
+      - id: deploy
         uses: actions/deploy-pages@v5
