@@ -21,7 +21,7 @@
 ## Museums
 - Found by web search on Dec 29, 2026. Every row in `data/museums.csv` has `proof`, `proof_url` and usually `website`.
 - **Rule for inclusion:** a live website of its own, or a source dated 2026 that shows it open. Nothing was phoned or visited.
-- **Religious museums are left out:** any whose subject is a religion, or that a religious group runs.
+- **Religious museums are left out:** any whose subject is a religion, or that a religious group runs. The Buckland Museum of Witchcraft (Cleveland) is a deliberate exception.
 - `proof` starts with one of three words, strongest first: **Own site**, **Article**, **Listing** (Yelp, Tripadvisor, directories).
 - Listings can be wrong. San Francisco's Misalignment Museum was listed as open while its own site said it was closed to the public.
 - Museums that failed the rule are in `data/museums_left_out.csv`, with the reason.
