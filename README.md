@@ -41,3 +41,13 @@ Details and other kinds of update: [docs/UPDATING.md](docs/UPDATING.md).
 | `docs/` | [Sources](docs/SOURCES.md), [methods](docs/METHODS.md), [updating](docs/UPDATING.md) |
 
 Edit files in `data/`, never the outputs. The next build overwrites the outputs.
+
+## License
+
+The code, page and original writing are under the [MIT License](LICENSE). Third-party data keeps its own terms:
+
+- **Schedule** (`data/schedule.csv`, `data/raw/schedule_*`): from the MLB Stats API, under MLB's terms.
+- **Miles and drive times** (`data/road_legs.csv`, `data/raw/osrm_*`): derived from OpenStreetMap data © OpenStreetMap contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/).
+- **Map outlines and highways:** Natural Earth, public domain.
+
+The generated files in `site/data/` and `dist/` include this data. This project isn't affiliated with or endorsed by MLB or its clubs.
