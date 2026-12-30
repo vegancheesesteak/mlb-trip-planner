@@ -1,6 +1,6 @@
-# 2027 ballpark road trip
+# MLB Road Trip Planner
 
-Plans a driving trip to three MLB ballparks in 2027, with odd museums along the way. It produces:
+Plans a driving trip to three MLB ballparks (currently the 2027 season), with odd museums along the way. It produces:
 
 - **Web page:** https://vegancheesesteak.github.io/mlb-trip-planner/ (source in `site/`; you can also double-click `site/index.html`)
 - **Excel planner:** `dist/2027_MLB_all_ballparks_with_quirky_museums.xlsx`

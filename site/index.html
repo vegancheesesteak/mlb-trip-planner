@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2027 ballpark road trip</title>
-<meta name="claude:search" content="A trip planner for driving to three Major League ballparks in 2027. Pick dates and it lists every trip that fits, maps the highway route with miles and drive times, and shows which odd museums are open on each day in each city. Looks like a road atlas in interstate blue and red. Also known as a baseball road trip planner, stadium tour map or itinerary builder.">
+<title>MLB Road Trip Planner</title>
+<meta name="claude:search" content="A trip planner for driving to three Major League ballparks in one season. Pick dates and it lists every trip that fits, maps the highway route with miles and drive times, and shows which odd museums are open on each day in each city. Looks like a road atlas in interstate blue and red. Also known as a baseball road trip planner, stadium tour map or itinerary builder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1622);--ink:light-dark(#14213a,#eaf0fa);--dim:light-dark(#53607a,#a3b1ca);--line:light-dark(#d5dce8,#2b3850);--blue:light-dark(#17479e,#17479e);--link:light-dark(#17479e,#9cc0ff);--red:light-dark(#c8202f,#ff6b74);--soft:light-dark(#eaf0fb,#18243a);--sea:light-dark(#c4e0ea,#0b2030);--land:light-dark(#fdfcf4,#24334a);--far:light-dark(#ece9db,#1b273a);--edge:light-dark(#b9b69f,#475a78);--ok:light-dark(#0d6b52,#7fe0bf);--okbg:light-dark(#d8f1e7,#12402f);--warn:light-dark(#8a4b00,#ffc98a);--warnbg:light-dark(#ffecd1,#4a3010)}
@@ -27,7 +27,7 @@ label{font-size:14px;font-weight:600;display:block}
 <style>
 header{background:var(--blue);color:#fff;border-top:10px solid #c8202f}
 header .in{padding-block:24px 22px}
-header p{max-width:62ch;margin-top:8px}
+header h2{margin-top:6px;font-weight:700}header p{max-width:62ch;margin-top:8px}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
 .ctl select,.ctl input{background:#fff;color:#14213a;color-scheme:light;border-color:#fff;margin-top:4px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}
@@ -39,7 +39,8 @@ header :focus-visible{outline-color:#fff}
 .lbl{font-size:14px;font-weight:600;margin-top:16px}
 </style>
 <header><div class="in">
-<h1>2027 ballpark road trip</h1>
+<h1>MLB Road Trip Planner</h1>
+<h2 id="yr">2027 season</h2>
 <p>Set your dates. The map, drives and museum hours follow.</p>
 <div class="ctl">
 <div><label for="ds">Trip starts</label><input type="date" id="ds" min="2027-03-25" max="2027-09-26" value="2027-06-10"></div>
@@ -266,7 +267,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-p]'
   else if(t.id=='zt'){ST.all=false;draw()}else if(t.id=='za'){ST.all=true;draw()}
   else if(t.id=='ns'){ST.skip=[];ST.must=[];parks();search(true)}
   else if(t.id=='mv'){const{n,w}=miss;$('ds').value=iso(w.s);$('de').value=iso(w.e);miss=null;search(true);pick(preset(n,w))}
-  else if(t.id=='cp'){const T=ST.T,v=V(),g=T.g.map(i=>G[i]);const x=`2027 ballpark road trip: ${g.map(y=>P[y.p].t).join(', ')}\n\n`+plan(T,stays(T),v).map(a=>[fd(a.d)+' · '+a.city+(a.h?` (${a.h})`:''),a.dr&&'  '+a.dr,a.game&&'  '+a.game,...a.mu.map(m=>'  '+m)].filter(Boolean).join('\n')).join('\n');
+  else if(t.id=='cp'){const T=ST.T,v=V(),g=T.g.map(i=>G[i]);const x=`MLB road trip, ${TRIP.meta.season} season: ${g.map(y=>P[y.p].t).join(', ')}\n\n`+plan(T,stays(T),v).map(a=>[fd(a.d)+' · '+a.city+(a.h?` (${a.h})`:''),a.dr&&'  '+a.dr,a.game&&'  '+a.game,...a.mu.map(m=>'  '+m)].filter(Boolean).join('\n')).join('\n');
     const say=s=>{t.textContent=s;setTimeout(()=>t.textContent='Copy itinerary',2200)};navigator.clipboard?.writeText(x).then(()=>say('Copied'),()=>say("Couldn't copy"))||say("Couldn't copy")}});
 document.addEventListener('change',e=>{if(!P)return;const t=e.target;
   if(t.dataset.park)return must(+t.dataset.park,t.value);
@@ -280,7 +281,7 @@ window.claude?.hot?.snapshot?.(()=>P?snap():null);
 const J=async f=>{if(!window.TRIP?.[f])throw 0;return TRIP[f]};
 Promise.all(['parks','games','museums','routes','map'].map(f=>J(f))).then(([p,g,m,r,mp])=>{
   P=p;M=m;MAP=mp[0];R=Object.fromEntries(r);G=g.map((x,i)=>({i,p:x[0],d:x[1],m:x[2],o:x[3],n:x[4]}));HG=P.map((_,k)=>G.filter(x=>x.p==k));
-  const nice=d=>{const[y,a,b]=d.split('-').map(Number);return['January','February','March','April','May','June','July','August','September','October','November','December'][a-1]+' '+b+', '+y},mt=TRIP.meta;$('pd').textContent=nice(mt.pulled);$('md').textContent=nice(mt.museums);
+  const nice=d=>{const[y,a,b]=d.split('-').map(Number);return['January','February','March','April','May','June','July','August','September','October','November','December'][a-1]+' '+b+', '+y},mt=TRIP.meta;$('yr').textContent=mt.season+' season';$('pd').textContent=nice(mt.pulled);$('md').textContent=nice(mt.museums);
   for(const i of['ds','de']){$(i).min=iso(mt.first);$(i).max=iso(mt.last+1)}
   const go=q=>{let s=q;if(!(s?.v>=1))try{s=JSON.parse(localStorage.getItem(KEY))}catch{}let had=false;try{had=load(s)}catch{}parks();search(had&&!!ST.T);$('sv').textContent='Your dates, trip and museum picks are remembered in this browser.'};
   window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data);
