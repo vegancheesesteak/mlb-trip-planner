@@ -2,7 +2,7 @@
 
 Plans a driving trip to three MLB ballparks in 2027, with odd museums along the way. It produces:
 
-- **Web page:** `site/index.html`. Double-click it, or put the `site` folder on any web host.
+- **Web page:** https://vegancheesesteak.github.io/mlb-trip-planner/ (source in `site/`; you can also double-click `site/index.html`)
 - **Excel planner:** `dist/2027_MLB_all_ballparks_with_quirky_museums.xlsx`
 - **Zip of the web page:** `dist/2027-ballpark-road-trip.zip`
 
@@ -18,7 +18,7 @@ python scripts/build_all.py                 # rebuilds the page, workbook and zi
 git add -A && git commit -m "Update schedule"
 ```
 
-Pushing to `main` also republishes the online page, once GitHub Pages is turned on.
+Pushing to `main` also republishes the online page.
 
 Details and other kinds of update: [docs/UPDATING.md](docs/UPDATING.md).
 

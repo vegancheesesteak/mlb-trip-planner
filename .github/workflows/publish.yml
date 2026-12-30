@@ -1,5 +1,5 @@
 # Publishes site/ to GitHub Pages on every push that touches the page or its data.
-# Setup: Settings > Pages > Source: GitHub Actions. See docs/UPDATING.md.
+# Live at https://vegancheesesteak.github.io/mlb-trip-planner/ (Settings > Pages > Source: GitHub Actions).
 name: Publish web page
 on:
   push:

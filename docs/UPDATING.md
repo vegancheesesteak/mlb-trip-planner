@@ -3,7 +3,9 @@
 You need Python 3.10 or later. Run `pip install -r requirements.txt` once. LibreOffice is optional and only used to check the workbook's formulas.
 
 ## Online page (GitHub Pages)
-**Turn it on once:** Settings > Pages > Source: **GitHub Actions**. Then open the Actions tab, choose **Publish web page** and select **Run workflow**. The address will be https://vegancheesesteak.github.io/2027-mlb-trip/
+**Address:** https://vegancheesesteak.github.io/mlb-trip-planner/
+
+This uses Settings > Pages > Source: **GitHub Actions**. To publish by hand, open the Actions tab, choose **Publish web page** and select **Run workflow**.
 
 - The page is public, even if the repo is private. A private repo also needs a paid GitHub plan.
 - After that, each push to `main` that touches `site/`, `data/` or `scripts/` checks the data, rebuilds the page and publishes it. If the data has a problem, the last good page stays up.
