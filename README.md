@@ -18,6 +18,8 @@ python scripts/build_all.py                 # rebuilds the page, workbook and zi
 git add -A && git commit -m "Update schedule"
 ```
 
+Pushing to `main` also republishes the online page, once GitHub Pages is turned on.
+
 Details and other kinds of update: [docs/UPDATING.md](docs/UPDATING.md).
 
 ## What's where
@@ -33,6 +35,7 @@ Details and other kinds of update: [docs/UPDATING.md](docs/UPDATING.md).
 | `data/raw/` | Original responses, untouched |
 | `scripts/` | Everything that builds or checks the outputs |
 | `site/` | The web page. `site/data/` is generated, so don't edit it |
+| `.github/workflows/` | Publishes the web page on each push |
 | `archive/` | Earlier workbooks, in order. `1-` is the original starting file |
 | `docs/` | [Sources](docs/SOURCES.md), [methods](docs/METHODS.md), [updating](docs/UPDATING.md) |
 

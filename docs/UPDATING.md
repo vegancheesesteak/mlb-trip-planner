@@ -2,6 +2,13 @@
 
 You need Python 3.10 or later. Run `pip install -r requirements.txt` once. LibreOffice is optional and only used to check the workbook's formulas.
 
+## Online page (GitHub Pages)
+**Turn it on once:** Settings > Pages > Source: **GitHub Actions**. Then open the Actions tab, choose **Publish web page** and select **Run workflow**. The address will be https://vegancheesesteak.github.io/2027-mlb-trip/
+
+- The page is public, even if the repo is private. A private repo also needs a paid GitHub plan.
+- After that, each push to `main` that touches `site/`, `data/` or `scripts/` checks the data, rebuilds the page and publishes it. If the data has a problem, the last good page stays up.
+- You can edit `data/museums.csv` on github.com and the online page follows. The workbook and zip in `dist/` don't: run `build_all.py` for those.
+
 ## New MLB schedule
 1. `python scripts/fetch_schedule.py` lists what changed. Nothing is saved.
 2. Read **Check this** and **Left out** in the output, if they appear:
