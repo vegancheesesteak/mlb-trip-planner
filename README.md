@@ -6,7 +6,7 @@ Plans a driving trip to three MLB ballparks (currently the 2027 season), with od
 - **Excel planner:** `dist/MLB_road_trip_planner_2027.xlsx`
 - **Zip of the web page:** `dist/mlb-road-trip-planner-2027.zip`
 
-Current data: schedule pulled Nov 21, 2026 (2,430 games, 595 start times still TBD) and 167 museums checked Dec 29, 2026.
+Current data: schedule pulled Nov 21, 2026 (2,430 games, 595 start times still TBD) and 160 museums checked Dec 29, 2026.
 
 ## Update the schedule
 
