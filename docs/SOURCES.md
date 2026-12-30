@@ -12,7 +12,7 @@
 ## Miles and drive times
 - **Source:** OSRM table responses on OpenStreetMap roads, queried Nov 21, 2026. Map data © OpenStreetMap contributors, ODbL.
 - **Raw copy:** `data/raw/osrm_2026-11-21/`. `idx` lists positions in the sorted list of venue ids. `D` rows are meters and `T` rows are seconds. The exact server address wasn't logged.
-- `old_miles` and `old_hours` in `road_legs.csv` are the estimates from the original workbook, kept for comparison only.
+- `old_miles` and `old_hours` in `road_legs.csv` are the estimates from the original workbook (no longer in the repo), kept for comparison only.
 
 ## Map
 - **Source:** Natural Earth (public domain), from `github.com/nvkelso/natural-earth-vector`: 10m North America roads, 50m states and provinces, 50m countries. Downloaded Dec 29, 2026.

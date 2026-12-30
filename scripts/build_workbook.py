@@ -7,6 +7,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.formula import ArrayFormula
 from openpyxl.utils import get_column_letter as CL
 Q=[(r.ballpark,r.museum,r.whats_odd,r.where,r.before_you_go,r.proof,r.proof_url) for r in MU.itertuples()]; TBDN=int(S.tbd.sum()); SPAN=f'{S.ld.min():%b} {S.ld.min().day} to {S.ld.max():%b} {S.ld.max().day}, {S.ld.max().year}'
+D0=min(dt.date(SEASON,6,d) for d in range(8,15) if dt.date(SEASON,6,d).weekday()==3)  # second Thursday of June
 IT=pd.read_pickle(BUILD/'itineraries.pkl'); G=list(S.itertuples())
 NAVY,INK='17324D','202D3B'
 HF=Font(name='Arial',bold=True,color='FFFFFF',size=10); HX=PatternFill('solid',fgColor=NAVY)
@@ -69,7 +70,7 @@ wid(w,[12]+[16,10,24,20]*3+[8]*4+[9]*3+[8]*4+[9,9,18]); w.freeze_panes='D2'; w.a
 w=W['Quirky Museums']; w.sheet_view.showGridLines=False
 w['A1']='Quirky museums near each ballpark'; w['A1'].font=F(bold=True,size=14,color=NAVY)
 w['A2']='Feeds the Quirky museums column in the Trip Planner. To add one, fill in columns A and B on the next empty row (through row 400), using the exact ballpark name from column J, and put Yes in column H to show it in the planner.'
-w['A3']='Every museum here has proof from 2026, or a live website of its own. "Own site" and "Article" are stronger; "Listing" (Yelp, Tripadvisor, directories) is weaker, so check those first. Hours change: confirm all of them before you go.'
+w['A3']=f'Every museum here has proof from {MUSEUMS_CHECKED.year}, or a live website of its own. "Own site" and "Article" are stronger; "Listing" (Yelp, Tripadvisor, directories) is weaker, so check those first. Hours change: confirm all of them before you go.'
 for c in('A2','A3'): w[c].font=F(italic=True,size=9,color='555555')
 hdr(w,5,['Ballpark','Museum','What\'s odd about it','Where','Before you go','Proof it is open (found by '+day(MUSEUMS_CHECKED)+')','Link','In planner?'])
 from openpyxl.styles import Border
@@ -90,14 +91,14 @@ wid(w,[25,38,48,38,44,44,14,11,3,25,10,80,10]); w.freeze_panes='C6'; dv=DataVali
 r=len(Q)+8
 # planner
 w=W['Trip Planner']; w.sheet_view.showGridLines=False
-w['B1']='2027 Three-Ballpark Trip Planner: all 30 clubs, full season'; w['B1'].font=F(bold=True,size=16,color=NAVY)
+w['B1']=f'{SEASON} Three-Ballpark Trip Planner: all 30 clubs, full season'; w['B1'].font=F(bold=True,size=16,color=NAVY)
 w['B2']='Edit the yellow cells. Lists every itinerary whose three games fall inside your dates (local dates), shortest total drive first. Schedule pulled '+day(PULLED)+'.'; w['B2'].font=F(italic=True,color='555555')
-for k,(a,v,n) in enumerate([('Trip start date',dt.date(2027,6,10),'Season: '+SPAN),('Trip end date',dt.date(2027,6,20),'Your last available day'),('Max total drive hours',None,'Blank = no limit'),('Max drive hours per leg',None,'Blank = no limit (6 keeps every leg to a half-day drive)'),('Must include ballpark',None,'Pick from the list, or leave blank'),('Only fully-timed itineraries?','No','"Yes" hides itineraries with any start time still TBD'),('Allow games on consecutive days?','Yes','"No" = at least one free day between games')],4):
+for k,(a,v,n) in enumerate([('Trip start date',D0,'Season: '+SPAN),('Trip end date',D0+dt.timedelta(10),'Your last available day'),('Max total drive hours',None,'Blank = no limit'),('Max drive hours per leg',None,'Blank = no limit (6 keeps every leg to a half-day drive)'),('Must include ballpark',None,'Pick from the list, or leave blank'),('Only fully-timed itineraries?','No','"Yes" hides itineraries with any start time still TBD'),('Allow games on consecutive days?','Yes','"No" = at least one free day between games')],4):
     w.merge_cells(start_row=k,start_column=2,end_row=k,end_column=4); w.cell(k,2,a).font=F(bold=True)
     c=w.cell(k,5,v); c.font=F(bold=True,size=11,color='0000FF'); c.fill=fill('FFF2CC'); c.border=BOX; c.alignment=CEN
     w.cell(k,6,n).font=F(italic=True,size=9,color='777777')
 for c,f in(('E4',DF),('E5',DF),('E6','0.0'),('E7','0.0')): w[c].number_format=f
-for d,r in[(DataValidation(type='date',operator='between',formula1='DATE(2027,3,1)',formula2='DATE(2027,10,31)',showErrorMessage=True,error='Enter a 2027 date'),'E4:E5'),(DataValidation(type='decimal',operator='greaterThan',formula1='0',allow_blank=True),'E6:E7'),(DataValidation(type='list',formula1=f"'Quirky Museums'!$J$6:$J${QE}",allow_blank=True),'E8'),(DataValidation(type='list',formula1='"Yes,No"'),'E9:E10')]: w.add_data_validation(d); d.add(r)
+for d,r in[(DataValidation(type='date',operator='between',formula1=f'DATE({SEASON},3,1)',formula2=f'DATE({SEASON},10,31)',showErrorMessage=True,error=f'Enter a {SEASON} date'),'E4:E5'),(DataValidation(type='decimal',operator='greaterThan',formula1='0',allow_blank=True),'E6:E7'),(DataValidation(type='list',formula1=f"'Quirky Museums'!$J$6:$J${QE}",allow_blank=True),'E8'),(DataValidation(type='list',formula1='"Yes,No"'),'E9:E10')]: w.add_data_validation(d); d.add(r)
 for r,(a,f) in enumerate([('Window length (days)','=E5-E4+1'),('Matching itineraries',f"='All Itineraries'!Z{AN}"),('Showing','=IF(J5>150,"First 150 (shortest drives)","All")')],4):
     w.cell(r,9,a).font=F(bold=True); c=w.cell(r,10,f); c.font=F(bold=True,size=12 if r<6 else 10,color=NAVY); c.alignment=Alignment(horizontal='left')
 w['E11']='=IF(E5<E4,"End date is before start date",IF(J5=0,"No itineraries fit - widen the dates or relax filters",""))'; w['E11'].font=F(bold=True,color='C00000')
@@ -122,7 +123,7 @@ w.page_setup.orientation='landscape'; w.page_setup.fitToWidth=1; w.page_setup.fi
 # calendar
 w=W['Game Calendar']; w.sheet_view.showGridLines=False
 w['A1']='Home games by ballpark, starting at the Trip Planner start date'; w['A1'].font=F(bold=True,size=14,color=NAVY)
-w['A2']='Full official 2027 schedule. Local dates and times. Grey columns fall after your end date. DH = doubleheader.'; w['A2'].font=F(italic=True,size=9,color='555555')
+w['A2']=f'Full official {SEASON} schedule. Local dates and times. Grey columns fall after your end date. DH = doubleheader.'; w['A2'].font=F(italic=True,size=9,color='555555')
 hdr(w,4,['Ballpark','Home games in window']+[f'={TP}$E$4+{d}' for d in range(21)],32)
 GL="'Games (Local)'!"
 for j in range(3,24): w.cell(4,j).number_format='ddd mmm d'
@@ -139,18 +140,18 @@ w=W['Verification Log']; w.sheet_view.showGridLines=False; w['A1']='Data sources
 hdr(w,3,['Check','Result','Status']); b=IT.spacing=='Back-to-back OK'; cnt=lambda p:sum(q[5].startswith(p) for q in Q); nc=cnt('Listing'); assert cnt('Own site')+cnt('Article')+nc==len(Q)
 for r,(a,t,z) in enumerate([
 ('Schedule',f'MLB Stats API (statsapi.mlb.com), pulled {day(PULLED)} and not refreshed since. {len(S):,} games, {SPAN}. Start times may have been set or changed since then; confirm on MLB.com.','NOTE'),
-('Labor contract','The players\' contract was due to expire 1 Dec 2026. Check for any effect on the 2027 season before booking.','CAUTION'),
-('Venues','Athletics play in Sacramento, plus Las Vegas Ballpark May 31 to Jun 5 (separate stop).','NOTE'),
+*([('Labor contract','The players\' contract was due to expire 1 Dec 2026. Check for any effect on the 2027 season before booking.','CAUTION')] if SEASON==2027 else []),
+('Venues','; '.join(f'{LABEL[v]}: {len(x)} games at {VENUE[v]}, {x.ld.min():%b} {x.ld.min().day} to {x.ld.max():%b} {x.ld.max().day}' for v in V if (PK.team_id==PK.set_index("venue_id").team_id[v]).sum()>1 for x in [S[S.vid==v]] if len(x))+'. Each is a separate stop.','NOTE'),
 ('Start times',f'{TBDN} of {len(S):,} games were still TBD when the schedule was pulled.','NOTE'),
 ('Road distances','OSRM routing on OpenStreetMap roads, all 930 directed legs. No traffic, stops or border waits.','OK'),
 ('Drive cap',f'None in the data; set it in the Trip Planner. {int((IT[b].maxleg<=6).sum())} back-to-back itineraries keep every leg to 6 h or less.','NOTE'),
 ('Itineraries',f'{len(IT):,} total: {int(b.sum()):,} with games 1-3 days apart and {int((~b).sum()):,} with at least one free day between games. One set of dates per 3-ballpark combination, per month, per spacing option.','OK'),
 ('Feasibility rule','Game start + 3 h + drive <= next game start. TBD treated as 7:10 PM when leaving and 1:10 PM when arriving. No overnight rest is assumed.','CAUTION'),
-('Quirky museums',f'{len(Q)} museums across all {len(LB)} ballparks, researched to {day(MUSEUMS_CHECKED)}. Each has 2026-dated proof or a live site: {cnt("Own site")} from the museum itself, {cnt("Article")} from articles or guides, {nc} from listings only (the weakest kind). None was phoned or visited, and 2027 hours are not confirmed.','CAUTION')]+[('Museums left out: '+a.lower(),t,'NOTE') for a,t in LEFT],4):
+('Quirky museums',f'{len(Q)} museums across all {len(LB)} ballparks, researched to {day(MUSEUMS_CHECKED)}. Each has {MUSEUMS_CHECKED.year}-dated proof or a live site: {cnt("Own site")} from the museum itself, {cnt("Article")} from articles or guides, {nc} from listings only (the weakest kind). None was phoned or visited, and {SEASON} hours are not confirmed.','CAUTION')]+[('Museums left out: '+a.lower(),t,'NOTE') for a,t in LEFT],4):
     w.cell(r,1,a).font=F(bold=True); w.cell(r,2,t).font=BF; c=w.cell(r,3,z); c.font=F(bold=True); c.fill=fill({'OK':'E2F0D9','NOTE':'DDEBF7','CAUTION':'FFF2CC'}[z]); c.alignment=CEN
     w.cell(r,1).alignment=w.cell(r,2).alignment=TOP; w.row_dimensions[r].height=46 if len(t)>270 else 32
 wid(w,[34,130,12])
 w=W['Methodology']
 for r,t in enumerate(['Dates and times are each ballpark\'s local time. "TBD" = start time not set by MLB when the schedule was pulled ('+day(PULLED)+').','Date choice for each combination: lowest total drive time (best stop order), then shortest span, then earliest date. All three games fall in the same month tab.','Game spacing: "Back-to-back OK" = games 1-3 days apart. "Rest day required" = 2-4 days apart. The planner switch picks which set to show.','Drive times are OSRM free-flow estimates. Check routes in a mapping service before booking.','Quirky museums: chosen for odd subjects near each ballpark\'s city; some are in suburbs. The planner column looks them up from the Quirky Museums tab, so edits there flow through.'],1):
     c=w.cell(r,1,t); c.font=BF; c.alignment=TOP
-wid(w,[140]); wb.active=0; wb.calculation.fullCalcOnLoad=True; wb.save(DIST/'2027_MLB_all_ballparks_with_quirky_museums.xlsx'); print(AN,len(Q),nc)
+wid(w,[140]); wb.active=0; wb.calculation.fullCalcOnLoad=True; wb.save(WORKBOOK); print(AN,len(Q),nc)

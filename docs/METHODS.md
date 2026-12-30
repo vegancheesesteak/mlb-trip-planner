@@ -20,7 +20,7 @@ The page searches live, so it finds more trips than the workbook.
 - **Daytime drives only:** leaving at the chosen hour must get you there 30 minutes before first pitch. A TBD game counts as 1:10 PM. Turned off, the workbook's feasibility rule also counts.
 - **Three different cities** leaves out trips with two ballparks under 35 miles apart.
 - **Museum fits:** at least one open hour outside the time from 1 hour before first pitch to 3 hours 15 minutes after, and after you arrive in town. TBD games block no time.
-- Holidays are flagged but don't change the hours shown.
+- US holidays are worked out from the year. They're flagged but don't change the hours shown.
 
 ## Miles, hours and the map line
 - Miles are OSRM meters ÷ 1,609.344, rounded to a whole mile. Hours are rounded to 0.1. Each direction is separate. They assume no traffic, stops or border waits.
@@ -29,7 +29,7 @@ The page searches live, so it finds more trips than the workbook.
 ## Museum hours format (`data/museums.csv`)
 - `hours`: days, a colon, then open and close on a 24-hour clock. Separate groups with semicolons. 0 is Sunday and 6 is Saturday. `2345:10-16;0:12-17.5` means Tuesday to Friday 10 to 4, Sunday 12 to 5:30. Use `?` when it opens that day but the times are unknown.
 - `hours_kind`: `museum` (from the museum, or matching it), `unconfirmed` (a guide, a listing or an off-season page; the page says "Call first"), `appointment`, `outdoors` or `ask` (no reliable hours found).
-- `season`: `05-01/09-30` means closed outside those dates.
+- `season`: `05-01/09-30` means closed outside those dates. `memorial/labor` means Memorial Day to Labor Day, worked out for each season.
 - `seasonal_hours`: `06-01/08-31 = 0123456:20-24`. Separate entries with ` | `.
 
 ## Checks (`scripts/verify.py`)

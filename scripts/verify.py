@@ -19,7 +19,7 @@ ok('web page games', sorted(map(tuple, g)) == sorted((idx[r.vid], (r.ld-base).da
 ok('web page museums', len(js('museums')) == len(MU), str(len(MU)))
 ok('web page routes', len(js('routes')) == len(V)*(len(V)-1)//2, 'if this fails, run scripts/map_routes.py')
 ok('web page legs', all(js('parks')[idx[a]]['legs'][idx[b]] == [LEGM[a, b], LEGH[a, b]] for a in V for b in V if a != b))
-X = DIST/'2027_MLB_all_ballparks_with_quirky_museums.xlsx'
+X = WORKBOOK
 if shutil.which('soffice'):
     with tempfile.TemporaryDirectory() as d:
         subprocess.run(['soffice', '--headless', '--convert-to', 'xlsx', '--outdir', d, str(X)], check=True, capture_output=True, timeout=1500)

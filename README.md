@@ -3,8 +3,8 @@
 Plans a driving trip to three MLB ballparks (currently the 2027 season), with odd museums along the way. It produces:
 
 - **Web page:** https://vegancheesesteak.github.io/mlb-trip-planner/ (source in `site/`; you can also double-click `site/index.html`)
-- **Excel planner:** `dist/2027_MLB_all_ballparks_with_quirky_museums.xlsx`
-- **Zip of the web page:** `dist/2027-ballpark-road-trip.zip`
+- **Excel planner:** `dist/MLB_road_trip_planner_2027.xlsx`
+- **Zip of the web page:** `dist/mlb-road-trip-planner-2027.zip`
 
 Current data: schedule pulled Nov 21, 2026 (2,430 games, 595 start times still TBD) and 167 museums checked Dec 29, 2026.
 
@@ -19,6 +19,8 @@ git add -A && git commit -m "Update schedule"
 ```
 
 Pushing to `main` also republishes the online page.
+
+For next year's schedule, use `--season 2028 --write` and follow the New season steps.
 
 Details and other kinds of update: [docs/UPDATING.md](docs/UPDATING.md).
 
@@ -36,7 +38,6 @@ Details and other kinds of update: [docs/UPDATING.md](docs/UPDATING.md).
 | `scripts/` | Everything that builds or checks the outputs |
 | `site/` | The web page. `site/data/` is generated, so don't edit it |
 | `.github/workflows/` | Publishes the web page on each push |
-| `archive/` | Earlier workbooks, in order. `1-` is the original starting file |
 | `docs/` | [Sources](docs/SOURCES.md), [methods](docs/METHODS.md), [updating](docs/UPDATING.md) |
 
 Edit files in `data/`, never the outputs. The next build overwrites the outputs.

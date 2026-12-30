@@ -19,6 +19,7 @@ HOMEV = {r.team_id: r.venue_id for r in PK.itertuples() if r.home_default}
 
 # ---- schedule: one row per game
 META = json.loads((DATA/'schedule_meta.json').read_text())
+SEASON = META['season']
 PULLED = dt.date.fromisoformat(META['pulled'])
 S = pd.read_csv(DATA/'schedule.csv').rename(columns={'home_id': 'hid', 'away_id': 'aid', 'venue_id': 'vid'})
 S['utc'] = pd.to_datetime(S.utc, utc=True)
@@ -43,11 +44,25 @@ LEFT = pd.read_csv(DATA/'museums_left_out.csv').values.tolist()
 MUSEUMS_CHECKED = dt.date(2026, 12, 29)                   # change this when you re-check the museums
 KINDS = ('museum', 'unconfirmed', 'appointment', 'outdoors', 'ask')
 
+def last_monday_of_may(y): return max(dt.date(y, 5, d) for d in range(25, 32) if dt.date(y, 5, d).weekday() == 0)
+def labor_day(y): return min(dt.date(y, 9, d) for d in range(1, 8) if dt.date(y, 9, d).weekday() == 0)
+def season_dates(s):
+    """'memorial/labor' -> this season's dates; '05-01/09-30' stays as it is."""
+    return s.replace('memorial', f'{last_monday_of_may(SEASON):%m-%d}').replace('labor', f'{labor_day(SEASON):%m-%d}')
+WORKBOOK = DIST/f'MLB_road_trip_planner_{SEASON}.xlsx'
+SITE_ZIP = DIST/f'mlb-road-trip-planner-{SEASON}.zip'
+
 def day(d): return f'{d.day} {d:%b %Y}'
 
 def validate():
     """Returns (problems, notes). Problems should stop a build; notes are things a person should look at."""
     bad, note = [], []
+    if set(S.ld.map(lambda d: d.year)) != {SEASON}: bad.append(f'schedule.csv has games outside {SEASON}, the season in schedule_meta.json.')
+    if SEASON-MUSEUMS_CHECKED.year > 1: note.append(f'Museums were last checked {day(MUSEUMS_CHECKED)}. Recheck them for {SEASON}.')
+    for v in V:
+        if v not in set(S.vid): note.append(f'No games at {LABEL[v]} ({VENUE[v]}).')
+    for r in MU.itertuples():
+        if r.season and not re.fullmatch(r'(memorial|\d\d-\d\d)/(labor|\d\d-\d\d)', r.season): bad.append(f'{r.museum}: cannot read season "{r.season}".')
     if S[['home', 'away', 'venue']].isna().any().any(): bad.append('A game has a team or venue that is not in parks.csv.')
     dup = S.duplicated(['hid', 'utc']).sum()
     if dup: bad.append(f'{dup} duplicate games.')

@@ -21,9 +21,17 @@ This uses Settings > Pages > Source: **GitHub Actions**. To publish by hand, ope
 4. `python scripts/build_all.py` rebuilds and checks everything. It takes about a minute.
 5. Open `site/index.html` and `dist/*.xlsx`, then commit.
 
-If the script can't connect, save the API address in `docs/SOURCES.md` from a browser, adding `&startDate=2027-03-01&endDate=2027-11-15`. Then add `--file saved.json` to both commands.
+If the script can't connect, save the API address in `docs/SOURCES.md` from a browser, adding `&startDate=2027-03-01&endDate=2027-11-15` (change the years to match the season). Then add `--file saved.json` to both commands.
 
 Trips saved in a browser reload if all three games are still on the same dates. Otherwise the page picks a new trip.
+
+## New season
+1. `python scripts/fetch_schedule.py --season 2028` checks that MLB has the schedule. Add `--write` to save it. It replaces the old season in `data/schedule.csv`; the old one stays in git history.
+2. Read the notes. A new or renamed ballpark needs the steps under "A ballpark moves or is added". Special games at other venues can be left out.
+3. Recheck the museums. This is the slow part, because small museums close and change hours. Until you update `MUSEUMS_CHECKED`, the build prints a note, and the page shows a warning when the check is from two or more calendar years before the season.
+4. `python scripts/build_all.py`, then commit. Files in `dist/` are named by season, so last year's stay until you delete them.
+
+These follow the season by themselves: the page header, calendar limits, opening dates (the second Thursday of June, for 11 days), US holidays, and the workbook's titles and date limits. Dates, trips and picks saved in someone's browser are dropped when the season changes; their other settings stay.
 
 ## Museums
 Edit `data/museums.csv`; the format is in [METHODS.md](METHODS.md). Order matters: the first three for each ballpark show in the Excel planner. Update `MUSEUMS_CHECKED` in `scripts/tripdata.py`, then build. Recheck hours close to the trip.

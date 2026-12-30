@@ -2,6 +2,7 @@
 
   python scripts/fetch_schedule.py             show the changes, write nothing
   python scripts/fetch_schedule.py --write     also update data/schedule.csv and save a change report
+  python scripts/fetch_schedule.py --season 2028 --write    start a new season
   python scripts/fetch_schedule.py --file X    read a saved API response instead of the network
 """
 import argparse, collections, datetime as dt, json, sys, urllib.request
@@ -56,13 +57,14 @@ def compare(old, new):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--write', action='store_true'); ap.add_argument('--file'); ap.add_argument('--season', type=int, default=META['season'])
     o = ap.parse_args(); raw = json.load(open(o.file)) if o.file else get(o.season)
-    new, skipped = parse(raw); old = pd.read_csv(DATA/'schedule.csv'); ch = compare(old, new)
+    new, skipped = parse(raw); old = pd.read_csv(DATA/'schedule.csv'); fresh = o.season != META['season']; ch = {} if fresh else compare(old, new)
+    if set(new.official_date.str[:4]) != {str(o.season)}: sys.exit(f'The response is not for the {o.season} season.')
     today = dt.date.today().isoformat(); n = new.groupby('home').size()
-    L = [f'# Schedule changes, {META["pulled"]} to {today}', '', f'{len(old):,} games before, {len(new):,} now. {(old.tbd == "yes").sum()} start times were TBD, {(new.tbd == "yes").sum()} are now.', '']
+    L = [f'# New season: {o.season}', '', f'{len(new):,} games, {(new.tbd == "yes").sum()} start times TBD. This replaces the {META["season"]} schedule. Follow "New season" in docs/UPDATING.md.', ''] if fresh else [f'# Schedule changes, {META["pulled"]} to {today}', '', f'{len(old):,} games before, {len(new):,} now. {(old.tbd == "yes").sum()} start times were TBD, {(new.tbd == "yes").sum()} are now.', '']
     if len(new) != 2430 or (n != 81).any(): L += ['**Check this:** a full season is 2,430 games with 81 per home team. Not 81: ' + (', '.join(f'{t} {k}' for t, k in n[n != 81].items()) or 'none') + '.', '']
     if skipped: L += ['## Left out', ''] + [f'- {x}' for x in skipped] + ['']
     for k, v in ch.items(): L += [f'## {k} ({len(v)})', ''] + [f'- {x}' for x in v] + ['']
-    if not ch: L += ['No changes.', '']
+    if not ch and not fresh: L += ['No changes.', '']
     print('\n'.join(L if len(L) < 80 else L[:80]+[f'... {len(L)-80} more lines (all are in the saved report)']))
     if o.write:
         if len(new) < 2000: sys.exit('Refusing to write: fewer than 2,000 games came back.')
