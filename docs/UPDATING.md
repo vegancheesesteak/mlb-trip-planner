@@ -1,0 +1,31 @@
+# Updating
+
+You need Python 3.10 or later. Run `pip install -r requirements.txt` once. LibreOffice is optional and only used to check the workbook's formulas.
+
+## New MLB schedule
+1. `python scripts/fetch_schedule.py` lists what changed. Nothing is saved.
+2. Read **Check this** and **Left out** in the output, if they appear:
+   - *Postponed* games drop off their old date and appear on the new one.
+   - *Times changing to TBD* are expected on the first update; see the known gap in [SOURCES.md](SOURCES.md).
+   - *A venue not in parks.csv* is usually a special game at a neutral site. It's fine to leave out.
+3. `python scripts/fetch_schedule.py --write` saves `data/schedule.csv`, the raw response and `data/changes/<date>.md`.
+4. `python scripts/build_all.py` rebuilds and checks everything. It takes about a minute.
+5. Open `site/index.html` and `dist/*.xlsx`, then commit.
+
+If the script can't connect, save the API address in `docs/SOURCES.md` from a browser, adding `&startDate=2027-03-01&endDate=2027-11-15`. Then add `--file saved.json` to both commands.
+
+Trips saved in a browser reload if all three games are still on the same dates. Otherwise the page picks a new trip.
+
+## Museums
+Edit `data/museums.csv`; the format is in [METHODS.md](METHODS.md). Order matters: the first three for each ballpark show in the Excel planner. Update `MUSEUMS_CHECKED` in `scripts/tripdata.py`, then build. Recheck hours close to the trip.
+
+## A ballpark moves or is added
+1. Edit `data/parks.csv`, with MLB's venue id.
+2. Add its rows to `data/road_legs.csv`, in both directions. OSRM's table service gives meters and seconds.
+3. `python scripts/map_routes.py` (downloads about 90 MB)
+4. `python scripts/build_all.py`
+
+## Good to know
+- The workbook opens with blank formula results in viewers that can't calculate. Excel fills them in. The copy committed on Dec 30, 2026 already has them.
+- The online copy on claude.ai is separate. Changes here don't reach it until its files are replaced with the ones in `site/`.
+- The five sample trips at the top of the page are the `PRE` list in `site/index.html`.

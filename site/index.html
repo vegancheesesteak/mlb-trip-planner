@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 ballpark road trip</title>
+<meta name="claude:search" content="A trip planner for driving to three Major League ballparks in 2027. Pick dates and it lists every trip that fits, maps the highway route with miles and drive times, and shows which odd museums are open on each day in each city. Looks like a road atlas in interstate blue and red. Also known as a baseball road trip planner, stadium tour map or itinerary builder.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1622);--ink:light-dark(#14213a,#eaf0fa);--dim:light-dark(#53607a,#a3b1ca);--line:light-dark(#d5dce8,#2b3850);--blue:light-dark(#17479e,#17479e);--link:light-dark(#17479e,#9cc0ff);--red:light-dark(#c8202f,#ff6b74);--soft:light-dark(#eaf0fb,#18243a);--sea:light-dark(#c4e0ea,#0b2030);--land:light-dark(#fdfcf4,#24334a);--far:light-dark(#ece9db,#1b273a);--edge:light-dark(#b9b69f,#475a78);--ok:light-dark(#0d6b52,#7fe0bf);--okbg:light-dark(#d8f1e7,#12402f);--warn:light-dark(#8a4b00,#ffc98a);--warnbg:light-dark(#ffecd1,#4a3010)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.4vw,48px);font-weight:800;line-height:1.05}h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;line-height:1.1}h3{font-size:19px;font-weight:800;line-height:1.2}
+.in{max-width:1320px;margin:auto;padding-inline:max(16px,3vw)}.band{padding-block:clamp(26px,3.4vw,44px)}
+a{color:var(--link);text-underline-offset:3px}small,.s{font-size:14px;color:var(--dim)}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+select,input[type=date]{width:100%;border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:16px;font-weight:600}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);padding:6px 14px;font-weight:700}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{font-size:14px;font-weight:600;display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff;border-top:10px solid #c8202f}
+header .in{padding-block:24px 22px}
+header p{max-width:62ch;margin-top:8px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.ctl select,.ctl input{background:#fff;color:#14213a;color-scheme:light;border-color:#fff;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}
+.chk input{width:22px;height:22px;min-height:0;accent-color:#c8202f;margin:0;flex:none}
+.pre{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px;margin-top:6px}
+@media(min-width:760px){.pre{flex-wrap:wrap}}.pre button{flex:none;background:transparent;color:#fff;border-color:#8fb0ea}
+.pre button[aria-pressed=true]{background:#fff;color:#17479e}
+header :focus-visible{outline-color:#fff}
+.lbl{font-size:14px;font-weight:600;margin-top:16px}
+</style>
+<header><div class="in">
+<h1>2027 ballpark road trip</h1>
+<p>Set your dates. The map, drives and museum hours follow.</p>
+<div class="ctl">
+<div><label for="ds">Trip starts</label><input type="date" id="ds" min="2027-03-25" max="2027-09-26" value="2027-06-10"></div>
+<div><label for="de">Trip ends</label><input type="date" id="de" min="2027-03-25" max="2027-09-27" value="2027-06-20"></div>
+<div><label for="gap">Time between games</label><select id="gap"><option value="1">Any, even next day</option><option value="2" selected>1 free day or more</option><option value="3">2 free days or more</option></select></div>
+<div><label for="cap">Longest single drive</label><select id="cap"><option value="99">Any</option><option value="4">4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="10">10 hours</option></select></div>
+<div><label for="lv">Hit the road at</label><select id="lv"><option value="7">7 AM</option><option value="8">8 AM</option><option value="9" selected>9 AM</option><option value="10">10 AM</option><option value="12">Noon</option></select></div>
+<div><label for="pad">Extra day at each end</label><select id="pad"><option value="0">No</option><option value="1" selected>Yes</option></select></div>
+</div>
+<p class="lbl" id="pl">Sample trips</p>
+<div class="pre" id="pre" role="group" aria-labelledby="pl"></div>
+</div></header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);background:var(--sea)}
+.map{position:relative;min-height:560px}
+#svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.mb{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap}
+.tot{position:absolute;left:14px;top:14px;background:var(--bg);border-radius:10px;padding:10px 16px;max-width:calc(100% - 28px)}
+.tot b{font-size:26px;font-weight:800;line-height:1.1;display:block}
+.trips{background:var(--bg);display:flex;flex-direction:column;height:660px}
+.th{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.th .r{display:flex;gap:10px;align-items:end;justify-content:space-between;margin-top:8px}
+#list{overflow-y:auto;flex:1}
+.t{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 18px;font-weight:400}
+.t b{font-weight:800}.t .h{text-align:right;font-weight:800;white-space:nowrap}.t[aria-pressed=true]{background:var(--soft);box-shadow:inset 6px 0 0 var(--red)}
+.t:hover{background:var(--soft)}
+details.pk{border-top:1px solid var(--line);background:var(--bg)}details.pk>summary{cursor:pointer;font-weight:700;padding-block:14px;min-height:44px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px;padding-bottom:18px}
+.pg div{display:grid;grid-template-columns:1fr 118px;align-items:center;gap:8px}.pg select{font-size:16px;padding:4px 6px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.map{min-height:0;height:min(68vh,460px)}.trips{height:420px}}
+</style>
+<main>
+<div class="top">
+<div class="map"><svg id="svg" role="img" aria-label="Map of the driving route"></svg>
+<div class="tot" id="tot">Loading the 2027 schedule…</div>
+<div class="mb"><button id="zt">Zoom to trip</button><button id="za">Whole country</button></div></div>
+<section class="trips" aria-label="Trips that fit"><div class="th"><h2 id="cnt">Trips that fit</h2>
+<div class="r"><div style="flex:1"><label for="so">Sort by</label><select id="so"><option value="h">Shortest drive</option><option value="m">Most museums open</option><option value="d">Earliest first game</option></select></div></div>
+<label class="chk" style="margin-top:6px"><input type="checkbox" id="dt" checked> Daytime drives only</label><label class="chk"><input type="checkbox" id="u3" checked> Three different cities</label></div><div id="list"></div></section>
+</div>
+<details class="pk"><summary class="in" id="ps">Choose ballparks</summary><div class="in"><p class="s" style="padding-bottom:12px">Mark parks you must see or want to skip. <button id="ns">Clear choices</button></p><div class="pg" id="pg"></div></div></details>
+
+<style>
+.stops{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.62fr) minmax(0,1fr) minmax(170px,.62fr) minmax(0,1fr);gap:0 18px;margin-top:22px}
+.st .no{display:block;width:46px;height:46px}
+.st h3{margin-top:8px;font-size:22px}.st select{margin-top:10px}
+.lg{padding-top:12px;border-top:6px solid var(--red);margin-top:20px;align-self:start}
+.lg b{font-size:28px;font-weight:800;line-height:1.05;display:block}.lg select{margin:4px 0 8px}
+.al{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:15px;font-weight:600;margin-top:8px}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:0;overflow-x:auto;margin-top:18px;border-top:1px solid var(--line)}
+.d{padding:12px 12px 14px;border-right:1px solid var(--line)}.d.g{background:var(--soft)}
+.d p{font-size:15px;line-height:1.35;margin-top:6px}.d .dr{color:var(--red);font-weight:700}
+.hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+@media(max-width:900px){.stops{grid-template-columns:minmax(0,1fr);gap:14px}.lg{border-top:0;border-left:6px solid var(--red);margin:0 0 0 20px;padding:4px 0 4px 18px}}
+</style>
+<div id="trip" hidden>
+<section class="in band"><h2>The drive</h2><div class="stops" id="stops"></div></section>
+<section class="in" style="padding-bottom:clamp(26px,3.4vw,44px)"><div class="hd"><h2>Day by day</h2><button id="cp">Copy itinerary</button></div><div class="days" id="days"></div></section>
+
+<style>
+.mu{background:var(--soft)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}.tabs button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.m{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 28px;padding:16px 0;border-top:1px solid var(--line)}
+.m h3 a{color:var(--ink);text-decoration-color:var(--red);text-decoration-thickness:2px}
+.m p{margin-top:3px}.ks{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+.ch{display:flex;flex-wrap:wrap;gap:6px;align-content:start}
+.c{min-width:92px;text-align:left;padding:5px 10px;line-height:1.25;font-size:14px;font-weight:600;border-radius:8px;border:2px solid transparent}
+.c b{display:block;font-size:15px;font-weight:800}
+.c.open{background:var(--okbg);color:var(--ok)}.c.ask,.c.appt,.c.clash{background:var(--warnbg);color:var(--warn)}.c.no{background:transparent;color:var(--dim);border-color:var(--line);display:inline-block;min-height:44px}
+.c[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.cl summary{cursor:pointer;font-weight:700;padding:14px 0;border-top:1px solid var(--line);min-height:44px}
+@media(max-width:760px){.m{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="mu band"><div class="in"><h2>Odd museums, on your days</h2><p style="max-width:70ch;margin-top:8px">Tap a day to add a museum to your plan. "Fits" leaves at least an hour around the game and the drive.</p>
+<div class="tabs" id="tabs" role="group" aria-label="City"></div><p class="s" id="mh"></p><div id="ml"></div></div></section>
+</div>
+<footer class="in band s"><p style="max-width:85ch">Schedule: MLB Stats API, pulled <span id="pd">recently</span>; start times marked TBD weren't set then, and any time can change. Miles and drive times: OSRM road routing with no traffic, stops or border waits. The line on the map follows major highways (Natural Earth) and is approximate; use the Google Maps links for turn-by-turn. Museum hours were last checked <span id="md">recently</span>, so confirm them before you go, above all on holidays.</p><p id="sv" style="margin-top:8px"></p></footer>
+</main>
+
+<script src="data/parks.js"></script>
+<script src="data/games.js"></script>
+<script src="data/museums.js"></script>
+<script src="data/routes.js"></script>
+<script src="data/map.js"></script>
+<script src="data/meta.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DAY=864e5,B0=Date.UTC(2027,0,1),WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'];
+const D=d=>new Date(B0+d*DAY),wd=d=>D(d).getUTCDay(),md=d=>D(d).toISOString().slice(5,10),iso=d=>D(d).toISOString().slice(0,10),di=s=>Math.round((Date.parse(s+'T00:00Z')-B0)/DAY);
+const fd=d=>`${WD[wd(d)]}, ${MO[D(d).getUTCMonth()]} ${D(d).getUTCDate()}`,sd=d=>`${WD[wd(d)]} ${D(d).getUTCDate()}`;
+const tm=h=>{let m=Math.round(h*60)%1440,a=Math.floor(m/60),b=m%60;return `${a%12||12}${b?':'+String(b).padStart(2,'0'):''} ${a<12?'AM':'PM'}`};
+const ts=h=>{let m=Math.round(h*60)%1440,a=Math.floor(m/60),b=m%60;return `${a%12||12}${b?':'+String(b).padStart(2,'0'):''}`};
+const hol={'03-28':'Easter','05-31':'Memorial Day','06-18':'Juneteenth observed','06-19':'Juneteenth','07-04':'Independence Day','07-05':'July 4 observed','09-06':'Labor Day'};
+let P,G,M,R,MAP,HG,ST={skip:[],must:[],T:null,picks:[],tab:0,all:false},RES=[],shown=40,KEY='mlb27trip';
+const inputs=['ds','de','gap','cap','lv','pad','so','dt','u3'];
+const V=()=>({s:di($('ds').value),e:di($('de').value),gap:+$('gap').value,cap:+$('cap').value,lv:+$('lv').value,pad:+$('pad').value,day:$('dt').checked,u3:$('u3').checked});
+const leg=(a,b)=>P[a].legs[b];
+const pitch=(g,early)=>g.m<0?(early?13.17:19.17):g.m/60;
+
+/* When to leave for the next city: the day before the game, earlier for very long drives. */
+const depart=(a,b,h)=>Math.max(a.d+1,b.d-a.d>1?b.d-Math.max(1,Math.ceil(h/10)):b.d);
+const arrive=(dep,a,b,v)=>dep*24+v.lv+leg(a,b)[1]+P[b].z-P[a].z;
+function legOK(a,b,v){const h=leg(a.p,b.p)[1],dep=depart(a,b,h);
+  if(arrive(dep,a.p,b.p,v)<=b.d*24+pitch(b,true)-.5)return true;
+  return !v.day&&a.d*24+pitch(a,false)+3+h+P[b.p].z-P[a.p].z<=b.d*24+pitch(b,true)}
+const PERM=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+function best(tr,v,W){if(v.u3&&[[0,1],[0,2],[1,2]].some(([a,b])=>leg(tr[a],tr[b])[0]<35))return null; // lowest driving first, then dates closest to the wanted gap
+  const os=PERM.map(p=>p.map(i=>tr[i])).map(o=>({o,h:leg(o[0],o[1])[1]+leg(o[1],o[2])[1]})).filter(x=>leg(x.o[0],x.o[1])[1]<=v.cap&&leg(x.o[1],x.o[2])[1]<=v.cap).sort((x,y)=>x.h-y.h);
+  for(const {o,h} of os){let b=null;
+    for(const a of W[o[0]])for(const c of W[o[1]]){const g1=c.d-a.d;if(g1<v.gap||g1>v.gap+2||!legOK(a,c,v))continue;
+      for(const e of W[o[2]]){const g2=e.d-c.d;if(g2<v.gap||g2>v.gap+2||!legOK(c,e,v))continue;
+        const q=(g1+g2-2*v.gap)*10+((a.m<0)+(c.m<0)+(e.m<0))*4+a.d*.01;if(!b||q<b.q)b={q,g:[a.i,c.i,e.i]}}}
+    if(b)return{g:b.g,h:Math.round(h*10)/10,mi:leg(o[0],o[1])[0]+leg(o[1],o[2])[0]}}
+  return null}
+const win=v=>P.map((_,p)=>HG[p].filter(g=>g.d>=v.s+v.pad&&g.d<=v.e-v.pad));
+const mk=t=>({g:t.g,dep:deps(t.g)});
+const deps=g=>[0,1].map(i=>depart(G[g[i]],G[g[i+1]],leg(G[g[i]].p,G[g[i+1]].p)[1]));
+
+function search(keep){const v=V(),W=win(v),al=P.map((_,i)=>i).filter(i=>!ST.skip.includes(i)&&W[i].length);RES=[];
+  if(v.e>v.s)for(let a=0;a<al.length;a++)for(let b=a+1;b<al.length;b++)for(let c=b+1;c<al.length;c++){const t=[al[a],al[b],al[c]];if(!ST.must.every(m=>t.includes(m)))continue;const r=best(t,v,W);if(r)RES.push(r)}
+  for(const r of RES)r.n=count(r.g);
+  sort();shown=40;if(!keep){let p=null;for(let i=0;i<PRE.length&&!p;i++)p=preset(i,v);ST.T=p||(RES[0]?mk(RES[0]):null);ST.tab=0}render()}
+function sort(){const k=$('so').value;RES.sort((x,y)=>k=='m'?y.n-x.n||x.h-y.h:k=='d'?G[x.g[0]].d-G[y.g[0]].d||x.h-y.h:x.h-y.h||y.n-x.n)}
+
+/* Where you are on each date */
+function stays(T){const v=V(),g=T.g.map(i=>G[i]),o=[];
+  g.forEach((x,i)=>{const ar=i?arrive(T.dep[i-1],g[i-1].p,x.p,v):0,from=i?Math.floor(ar/24):Math.max(v.s,x.d-v.pad),to=i<2?Math.max(T.dep[i]-1,x.d):Math.min(Math.max(v.e,x.d),x.d+v.pad);
+    const days=[];for(let d=Math.min(from,x.d);d<=to;d++)days.push({d,from:i&&d*24<ar?Math.min(24,ar-d*24):0,g:d==x.d?x:null});o.push({p:x.p,g:x,ar,days})});return o}
+function hrs(m,d){const k=md(d);if(m.sn){const[a,b]=m.sn.split('/');if(k<a||k>b)return'off'}
+  let h=m.h;if(m.alt)for(const r in m.alt){const[a,b]=r.split('/');if(k>=a&&k<=b)h=m.alt[r]}
+  if(!h)return null;for(const part of h.split(';')){const[ds,t]=part.split(':');if(ds.includes(wd(d)))return t=='?'?'?':t.split('-').map(Number)}return'closed'}
+function stat(m,y){const h=hrs(m,y.d),k=m.k;
+  if(h=='off')return{c:'no',t:'Out of season'};if(h=='closed')return{c:'no',t:'Closed'};
+  if(k=='o')return{c:'open',t:'Outdoors'};
+  if(k=='a')return{c:'appt',t:Array.isArray(h)?`Book, ${ts(h[0])}–${ts(h[1])}`:'By appointment'};
+  if(!Array.isArray(h))return{c:'ask',t:h=='?'?'Open, ask hours':'Ask for hours'};
+  const t=`${ts(h[0])}–${ts(h[1])}`;let iv=[[Math.max(h[0],y.from),h[1]]];
+  if(y.g&&y.g.m>=0){const a=y.g.m/60-1,b=y.g.m/60+3.25;iv=iv.flatMap(([p,q])=>[[p,Math.min(q,a)],[Math.max(p,b),q]])}
+  return iv.some(([p,q])=>q-p>=.99)?{c:'open',t,n:y.g?'fits around game':''}:{c:'clash',t,n:y.g?'clashes with game':'arrive too late'}}
+function count(g){let n=0;for(const s of stays({g,dep:deps(g)}))for(const m of M)if(m.p==s.p&&s.days.some(y=>stat(m,y).c=='open'))n++;return n}
+
+const PRE=[['Baltimore, Pittsburgh, Cleveland',[['BAL','PIT','CLE']]],['Boston, New York, Baltimore',[['BOS','NYY','BAL'],['BOS','NYM','BAL']]],['Kansas City, St. Louis, Cincinnati',[['KC','STL','CIN']]],['Detroit, Cleveland, Cincinnati',[['DET','CLE','CIN']]],['St. Louis, Kansas City, Minneapolis',[['STL','KC','MIN']]]];
+const id=a=>P.findIndex(p=>p.a==a);
+function preset(n,v){const W=win(v);let b=null;for(const t of PRE[n][1]){const r=best(t.map(id),v,W);if(r&&(!b||r.h<b.h))b=r}return b?mk(b):null}
+function later(n,v){const L=v.e-v.s;for(let k=1;k<200;k++)for(const s of[v.s+k,v.s-k]){if(s<TRIP.meta.first||s+L>TRIP.meta.last+1)continue;const w={...v,s,e:s+L};if(preset(n,w))return w}return null}
+let miss=null;
+
+/* Map */
+const shield=(n,x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})"><path d="M-15,-14Q-8,-17 0,-13Q8,-17 15,-14Q19,-4 14,6Q9,14 0,18Q-9,14 -14,6Q-19,-4 -15,-14Z" fill="#17479e" stroke="#fff" stroke-width="2.5"/><path d="M-15,-13Q-8,-16 0,-12Q8,-16 15,-13L16,-8L-16,-8Z" fill="#c8202f"/><text y="9" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">${n}</text></g>`;
+const pathOf=(a,b)=>{const q=R[a+'-'+b]||R[b+'-'+a],pts=[[q[0]/10,q[1]/10]];let x=q[0],y=q[1];for(let i=2;i<q.length;i+=2){x+=q[i];y+=q[i+1];pts.push([x/10,y/10])}return R[a+'-'+b]?pts:pts.reverse()};
+function draw(){if(!MAP)return;const el=$('svg'),w=el.clientWidth||700,h=el.clientHeight||500,T=ST.T,L=T?[0,1].map(i=>pathOf(G[T.g[i]].p,G[T.g[i+1]].p)):[];
+  let x0=20,y0=5,x1=990,y1=640;
+  if(T&&!ST.all){const a=L.flat(),X=a.map(p=>p[0]),Y=a.map(p=>p[1]);x0=Math.min(...X);x1=Math.max(...X);y0=Math.min(...Y);y1=Math.max(...Y)}
+  const z=T&&!ST.all,top=z?$('tot').offsetHeight+46:10,pad=z?Math.min(74,w*.13):10,bot=z?96:10,k=Math.max((x1-x0)/(w-2*pad),(y1-y0)/Math.max(80,h-top-bot),.07),vw=w*k,vh=h*k,ox=(x0+x1)/2-vw/2,oy=(y0+y1)/2-vh/2-(top-bot)/2*k;
+  el.setAttribute('viewBox',`${ox} ${oy} ${vw} ${vh}`);
+  const inT=T?T.g.map(i=>G[i].p):[],seen=(x,y)=>x>ox&&x<ox+vw&&y>oy&&y<oy+vh,NS='vector-effect="non-scaling-stroke"';
+  let s=`<path d="${MAP.other}" fill="var(--far)" stroke="var(--edge)" stroke-width=".6" ${NS}/><path d="${MAP.us}" fill="var(--land)" stroke="var(--edge)" stroke-width=".9" ${NS}/>`;
+  const boxes=[];const hit=b=>boxes.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]);
+  const R1=L.map(p=>'M'+p.map(q=>q.join()).join('L'));
+  let rt=R1.map(d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" ${NS}/><path d="${d}" fill="none" stroke="#c8202f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" ${NS}/>`).join('');
+  let lab='';
+  inT.forEach((p,i)=>{const q=P[p];boxes.push([q.x-20*k,q.y-20*k,q.x+20*k,q.y+22*k])});
+  inT.forEach((p,i)=>{const q=P[p],nm=q.c,W2=(nm.length*9.2+16)*k,H=24*k;let at=null;for(const[dx,dy]of[[24*k,-12*k],[-24*k-W2,-12*k],[-W2/2,26*k],[-W2/2,-46*k],[24*k,18*k],[-24*k-W2,18*k]]){const b=[q.x+dx,q.y+dy,q.x+dx+W2,q.y+dy+H];if(!hit(b)&&b[0]>ox&&b[2]<ox+vw&&b[1]>oy&&b[3]<oy+vh){at=b;break}}
+    at=at||[q.x+24*k,q.y-12*k,q.x+24*k+W2,q.y-12*k+H];boxes.push(at);
+    lab+=shield(i+1,q.x,q.y,k)+`<rect x="${at[0]}" y="${at[1]}" width="${W2}" height="${H}" rx="${5*k}" fill="#17479e"/><text x="${at[0]+W2/2}" y="${at[1]+17*k}" text-anchor="middle" font-size="${16*k}" font-weight="800" fill="#fff">${esc(nm)}</text>`});
+  L.forEach((p,i)=>{const a=G[T.g[i]].p,b=G[T.g[i+1]].p,[mi,hr]=leg(a,b),t=`${i+1} to ${i+2}: ${mi.toLocaleString()} mi, ${hr} h`,W2=(t.length*8.4+18)*k,H=26*k;let len=[0];for(let j=1;j<p.length;j++)len.push(len[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));
+    let at=null;for(const f of[.5,.4,.6,.3,.7]){const j=len.findIndex(z=>z>=f*len.at(-1)),q=p[j];for(const[dx,dy]of[[-W2/2,-H/2],[14*k,-H/2],[-14*k-W2,-H/2],[-W2/2,16*k],[-W2/2,-16*k-H]]){const c=[q[0]+dx,q[1]+dy,q[0]+dx+W2,q[1]+dy+H];if(!hit(c)&&c[0]>ox&&c[2]<ox+vw&&c[1]>oy&&c[3]<oy+vh){at=c;break}}if(at)break}
+    if(!at){if(ST.all)return;const q=p[p.length>>1];at=[q[0]-W2/2,q[1]+30*k,q[0]+W2/2,q[1]+30*k+H]}boxes.push(at);
+    lab+=`<rect x="${at[0]}" y="${at[1]}" width="${W2}" height="${H}" rx="${13*k}" fill="#fff" stroke="#c8202f" stroke-width="${2*k}"/><text x="${at[0]+W2/2}" y="${at[1]+18*k}" text-anchor="middle" font-size="${15.5*k}" font-weight="800" fill="#14213a">${t}</text>`});
+  let dots='';P.forEach((q,i)=>{if(inT.includes(i)||!seen(q.x,q.y))return;const m=ST.must.includes(i),b=[q.x-8*k,q.y-8*k,q.x+50*k,q.y+8*k],sh=!hit(b);if(sh)boxes.push(b);
+    dots+=`<g data-p="${i}" style="cursor:pointer" opacity="${ST.skip.includes(i)?.45:1}"><title>${esc(q.v+', '+q.c+(m?' (must include)':'. Tap to require it'))}</title><circle cx="${q.x}" cy="${q.y}" r="${15*k}" fill="transparent"/><circle cx="${q.x}" cy="${q.y}" r="${6*k}" fill="${m?'#c8202f':'#17479e'}" stroke="#fff" stroke-width="${1.6*k}"/>${sh?`<text x="${q.x+10*k}" y="${q.y+5*k}" font-size="${14*k}" font-weight="700" fill="var(--ink)">${q.a}</text>`:''}</g>`});
+  let nm='';for(const[a,x,y]of MAP.names)if(seen(x,y)&&!hit([x-12*k,y-10*k,x+12*k,y+10*k])&&w>420)nm+=`<text x="${x}" y="${y+5*k}" text-anchor="middle" font-size="${14*k}" font-weight="600" fill="var(--dim)" opacity=".75">${a}</text>`;
+  el.innerHTML=`<g font-family="Overpass,Arial,sans-serif">${s}${nm}${rt}${dots}${lab}</g>`}
+
+function renderList(){const T=ST.T&&ST.T.g.join();$('cnt').textContent=RES.length?`${RES.length.toLocaleString()} trips fit`:'No trips fit';
+  $('list').innerHTML=RES.length?RES.slice(0,shown).map((r,i)=>{const g=r.g.map(x=>G[x]);return`<button class="t" data-r="${i}" aria-pressed="${r.g.join()==T}"><b>${g.map(x=>esc(P[x.p].c)).join(' to ')}</b><span class="h">${r.h.toFixed(1)} h</span><span class="s">${g.map(x=>fd(x.d).replace(',','')).join(', ')}</span><span class="s" style="text-align:right">${r.mi.toLocaleString()} mi</span><span class="s">${r.n} museum${r.n==1?'':'s'} fit your days</span></button>`}).join('')+(RES.length>shown?`<div style="padding:14px 18px"><button id="more">Show 40 more</button></div>`:''):`<p style="padding:18px">Try a longer window, fewer free days between games, a longer single drive, or fewer skipped ballparks.</p>`;
+  $('pre').innerHTML=PRE.map((p,i)=>{const on=ST.T&&p[1].some(t=>t.map(id).sort().join()==ST.T.g.map(g=>G[g].p).sort().join());return`<button data-pre="${i}" aria-pressed="${!!on}">${p[0]}</button>`}).join('')}
+const gm=(a,b)=>`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(P[a].v+', '+P[a].c.replace(/ \(.*/,''))}&destination=${encodeURIComponent(P[b].v+', '+P[b].c.replace(/ \(.*/,''))}`;
+const gt=g=>g.m<0?'Time TBD':tm(g.m/60);
+function render(){renderList();const T=ST.T,v=V();$('trip').hidden=!T;
+  if(miss){$('tot').innerHTML=`<b>No dates fit here</b>${esc(PRE[miss.n][0])}${miss.w?`<br><button id="mv" style="margin-top:8px">Move my trip to ${fd(miss.w.s)}</button>`:'. Loosen the drive or rest settings.'}${T?`<br><span class="s">Still showing ${esc(T.g.map(i=>P[G[i].p].c).join(', '))}</span>`:''}`}
+  else if(!T)$('tot').innerHTML=v.e<=v.s?'<b>Check your dates</b>The trip ends before it starts.':'<b>No trip to map</b>Loosen a setting above.';
+  if(!T){draw();save();return}
+  const g=T.g.map(i=>G[i]),l=[0,1].map(i=>leg(g[i].p,g[i+1].p)),S=stays(T),H=l[0][1]+l[1][1];
+  if(!miss)$('tot').innerHTML=`<b>${(l[0][0]+l[1][0]).toLocaleString()} miles, ${H.toFixed(1)} hours</b>${esc(g.map(x=>P[x.p].t).join(', '))}`;
+  $('svg').setAttribute('aria-label',`Route: ${g.map(x=>P[x.p].c).join(' to ')}. ${l.map(x=>x[0]+' miles, '+x[1]+' hours').join('; then ')}`);
+  let h='';g.forEach((x,i)=>{const p=P[x.p],o=HG[x.p].filter(y=>y.d>=v.s&&y.d<=v.e||y.i==x.i);
+    h+=`<div class="st"><svg class="no" viewBox="-20 -19 40 40" aria-hidden="true">${shield(i+1,0,0,1)}</svg><h3>${esc(p.t)}</h3><p>${esc(p.v)}, ${esc(p.c)}</p><label class="s" style="margin-top:10px" for="g${i}">Game</label><select id="g${i}" style="margin-top:2px">${o.map(y=>`<option value="${y.i}"${y.i==x.i?' selected':''}>${fd(y.d)}, ${gt(y)}, vs ${y.o}</option>`).join('')}</select></div>`;
+    if(i<2){const y=g[i+1],dep=T.dep[i],ar=arrive(dep,x.p,y.p,v),tz=P[y.p].z-P[x.p].z,ok=ar<=y.d*24+pitch(y,true)-.5,bad=y.d<=x.d,op=[];for(let d=x.d+1;d<=y.d;d++)op.push(d);
+      const lb=(y.d*24+pitch(y,true)-.5-leg(x.p,y.p)[1]-tz);
+      h+=`<div class="lg"><b>${l[i][0].toLocaleString()} mi</b><b>${l[i][1]} hours</b>${bad?`<p class="al">Game ${i+2} must be after game ${i+1}. Pick another date.</p>`:`<label class="s" for="d${i}" style="margin-top:8px">Drive day</label><select id="d${i}">${op.map(d=>`<option value="${d}"${d==dep?' selected':''}>${fd(d)}</option>`).join('')}</select><p class="s">Leave ${tm(v.lv)}, arrive ${Math.floor(ar/24)>dep?WD[wd(Math.floor(ar/24))]+' ':''}${tm(ar%24)}${tz?' local time':''}</p>${ok?'':`<p class="al">Too late for first pitch${y.m<0?' if it is a 1 PM game':''}. Leave by ${Math.floor(lb/24)<dep?WD[wd(Math.floor(lb/24))]+' ':''}${tm(((lb%24)+24)%24)}.</p>`}${l[i][1]>10?'<p class="al">Over 10 hours. Plan an overnight stop.</p>':''}`}<p style="margin-top:6px"><a href="${gm(x.p,y.p)}">Google Maps directions</a></p></div>`}});
+  $('stops').innerHTML=h;
+  const A=plan(T,S,v);$('days').innerHTML=A.map(a=>`<div class="d${a.game?' g':''}"><h3>${sd(a.d)}</h3><small>${esc(a.city)}</small>${a.h?`<p class="s">${a.h}</p>`:''}${a.dr?`<p class="dr">${esc(a.dr)}</p>`:''}${a.game?`<p><b>${esc(a.game)}</b></p>`:''}${a.mu.map(m=>`<p>${esc(m)}</p>`).join('')}</div>`).join('');
+  museums(S);draw();save()}
+function plan(T,S,v){const o={};S.forEach((s,i)=>s.days.forEach(y=>{const a=o[y.d]=o[y.d]||{d:y.d,city:'',mu:[],h:hol[md(y.d)]};a.city=a.city&&a.city!=P[s.p].c?a.city+' to '+P[s.p].c:P[s.p].c;if(y.g)a.game=`${gt(y.g)}, ${P[s.p].t} vs ${y.g.o}`;
+    for(const k of ST.picks){const[n,d]=k.split('|');const m=M.find(z=>z.n==n);if(m&&m.p==s.p&&+d==y.d){const t=stat(m,y);if(t.c!='no')a.mu.push(`${n}, ${t.t}`)}}}));
+  T.dep.forEach((d,i)=>{const a=G[T.g[i]].p,b=G[T.g[i+1]].p;o[d]=o[d]||{d,city:'On the road',mu:[],h:hol[md(d)]};o[d].dr=`Drive to ${P[b].c}, ${leg(a,b)[0]} mi, ${leg(a,b)[1]} h`});
+  return Object.values(o).sort((a,b)=>a.d-b.d)}
+function museums(S){$('tabs').innerHTML=S.map((s,i)=>`<button data-tab="${i}" aria-pressed="${i==ST.tab}">${esc(P[s.p].c)} (${M.filter(m=>m.p==s.p).length})</button>`).join('');
+  const s=S[ST.tab],h=s.days.map(y=>hol[md(y.d)]).filter(Boolean);$('mh').textContent=`In ${P[s.p].c}: ${s.days.map(y=>sd(y.d)).join(', ')}.${h.length?' '+[...new Set(h)].join(' and ')+' falls in your stay, so holiday closures are likely.':''}`;
+  const rk={open:0,clash:1,appt:2,ask:3,no:4},L=M.filter(m=>m.p==s.p).map(m=>{const c=s.days.map(y=>({y,...stat(m,y)}));return{m,c,r:Math.min(...c.map(z=>rk[z.c])),n:c.filter(z=>z.c=='open').length}}).sort((a,b)=>a.r-b.r||b.n-a.n);
+  const row=({m,c})=>`<article class="m"><div><h3>${m.s?`<a href="${esc(m.s)}">${esc(m.n)}</a>`:esc(m.n)}</h3><p>${esc(m.o)}</p><p class="s">${esc(m.w)}. ${esc(m.i)}</p><p class="ks">${m.s?`<a href="${esc(m.s)}">Museum website</a>`:''}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.n+' '+m.w+' '+P[m.p].c.replace(/ \(.*/,''))}">Find on Google Maps</a><a href="${esc(m.l)}">Proof it's open</a></p>${m.k=='u'?'<p class="s">Hours from a guide, listing or off-season page. Call first.</p>':''}</div><div class="ch">${c.map(z=>{const k=m.n+'|'+z.y.d,on=ST.picks.includes(k);return z.c=='no'?`<span class="c no"><b>${sd(z.y.d)}</b>${z.t}</span>`:`<button class="c ${z.c}" data-k="${esc(k)}" aria-pressed="${on}"><b>${sd(z.y.d)}</b>${esc(z.t)}${z.n?`<br>${z.n}`:''}${on?'<br>In your plan':''}</button>`}).join('')}</div></article>`;
+  const a=L.filter(x=>x.r<4),b=L.filter(x=>x.r==4);$('ml').innerHTML=(a.length?a.map(row).join(''):'<p style="padding:16px 0">Nothing on this list opens on these days. Try moving the game or the drive day.</p>')+(b.length?`<details class="cl"${ST.shut?' open':''}><summary>Closed on your days (${b.length})</summary>${b.map(row).join('')}</details>`:'')}
+
+const snap=()=>({v:2,f:Object.fromEntries(inputs.map(i=>[i,$(i).type=='checkbox'?$(i).checked:$(i).value])),skip:ST.skip.map(i=>P[i].a),must:ST.must.map(i=>P[i].a),T:ST.T&&{k:ST.T.g.map(i=>{const g=G[i];return[P[g.p].a,g.d,g.n]}),dep:ST.T.dep},picks:ST.picks,tab:ST.tab});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch{}}
+function load(q){if(!(q?.v>=1))return false;for(const i of inputs)if(q.f&&i in q.f){if($(i).type=='checkbox')$(i).checked=q.f[i];else $(i).value=q.f[i]}
+  ST.skip=(q.v>1&&q.skip||[])  /* version 1 saved preset skips */.map(id).filter(i=>i>=0);ST.must=(q.must||[]).map(id).filter(i=>i>=0);ST.picks=q.picks||[];ST.tab=q.tab||0;
+  if(q.T){const g=q.T.k.map(([a,d,n])=>G.findIndex(x=>P[x.p].a==a&&x.d==d&&x.n==n));if(g.every(i=>i>=0))ST.T={g,dep:q.T.dep}}return true}
+function parks(){$('pg').innerHTML=P.map((p,i)=>`<div><label for="p${i}">${esc(p.t)}${/Athletics/.test(p.t)?' ('+esc(p.c)+')':''}</label><select id="p${i}" data-park="${i}"><option value="">Allowed</option><option value="m"${ST.must.includes(i)?' selected':''}>Must see</option><option value="s"${ST.skip.includes(i)?' selected':''}>Skip</option></select></div>`).join('');
+  $('ps').textContent=`Choose ballparks (${ST.must.length} must see, ${ST.skip.length} skipped)`}
+function must(i,w){ST.must=ST.must.filter(x=>x!=i);ST.skip=ST.skip.filter(x=>x!=i);if(w=='m')ST.must=[...ST.must,i].slice(-3);if(w=='s')ST.skip.push(i);miss=null;parks();search(true);if(w=='m'&&RES[0]&&!(ST.T&&ST.must.every(m=>ST.T.g.some(g=>G[g].p==m)))){ST.T=mk(RES[0]);ST.tab=0;render()}}
+const pick=T=>{ST.T=T;ST.tab=0;ST.all=false;miss=null;render()};
+
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-p]');if(!t||!P)return;const d=t.dataset;
+  if(d.r)pick(mk(RES[+d.r]));
+  else if(d.pre){const n=+d.pre,v=V(),T=preset(n,v);if(T)pick(T);else{miss={n,w:later(n,v)};render()}}
+  else if(d.tab){ST.tab=+d.tab;ST.shut=false;render()}
+  else if(d.k){ST.shut=!!document.querySelector('.cl[open]');ST.picks=ST.picks.includes(d.k)?ST.picks.filter(x=>x!=d.k):[...ST.picks,d.k];const k=d.k;render();[...document.querySelectorAll('[data-k]')].find(x=>x.dataset.k==k)?.focus({preventScroll:true})}
+  else if(d.p)must(+d.p,ST.must.includes(+d.p)?'':'m');
+  else if(t.id=='more'){shown+=40;renderList()}
+  else if(t.id=='zt'){ST.all=false;draw()}else if(t.id=='za'){ST.all=true;draw()}
+  else if(t.id=='ns'){ST.skip=[];ST.must=[];parks();search(true)}
+  else if(t.id=='mv'){const{n,w}=miss;$('ds').value=iso(w.s);$('de').value=iso(w.e);miss=null;search(true);pick(preset(n,w))}
+  else if(t.id=='cp'){const T=ST.T,v=V(),g=T.g.map(i=>G[i]);const x=`2027 ballpark road trip: ${g.map(y=>P[y.p].t).join(', ')}\n\n`+plan(T,stays(T),v).map(a=>[fd(a.d)+' · '+a.city+(a.h?` (${a.h})`:''),a.dr&&'  '+a.dr,a.game&&'  '+a.game,...a.mu.map(m=>'  '+m)].filter(Boolean).join('\n')).join('\n');
+    const say=s=>{t.textContent=s;setTimeout(()=>t.textContent='Copy itinerary',2200)};navigator.clipboard?.writeText(x).then(()=>say('Copied'),()=>say("Couldn't copy"))||say("Couldn't copy")}});
+document.addEventListener('change',e=>{if(!P)return;const t=e.target;
+  if(t.dataset.park)return must(+t.dataset.park,t.value);
+  if(/^g[012]$/.test(t.id)){const g=[...ST.T.g];g[+t.id[1]]=+t.value;ST.T={g,dep:deps(g)};miss=null;render();return $(t.id).focus()}
+  if(/^d[01]$/.test(t.id)){ST.T.dep[+t.id[1]]=+t.value;render();return $(t.id).focus()}
+  if(t.id=='so'){sort();return render()}
+  if(inputs.includes(t.id)){if((t.id=='ds'||t.id=='de')&&!t.value)return;miss=null;
+    const v=V(),old=ST.T&&ST.T.g.map(i=>G[i].p);search(true);const again=old&&v.e>v.s&&best(old,v,win(v));ST.T=again?mk(again):RES[0]?mk(RES[0]):null;ST.tab=0;render()}});
+const ro=new ResizeObserver(()=>draw());ro.observe($('svg'));
+window.claude?.hot?.snapshot?.(()=>P?snap():null);
+const J=async f=>{if(!window.TRIP?.[f])throw 0;return TRIP[f]};
+Promise.all(['parks','games','museums','routes','map'].map(f=>J(f))).then(([p,g,m,r,mp])=>{
+  P=p;M=m;MAP=mp[0];R=Object.fromEntries(r);G=g.map((x,i)=>({i,p:x[0],d:x[1],m:x[2],o:x[3],n:x[4]}));HG=P.map((_,k)=>G.filter(x=>x.p==k));
+  const nice=d=>{const[y,a,b]=d.split('-').map(Number);return['January','February','March','April','May','June','July','August','September','October','November','December'][a-1]+' '+b+', '+y},mt=TRIP.meta;$('pd').textContent=nice(mt.pulled);$('md').textContent=nice(mt.museums);
+  for(const i of['ds','de']){$(i).min=iso(mt.first);$(i).max=iso(mt.last+1)}
+  const go=q=>{let s=q;if(!(s?.v>=1))try{s=JSON.parse(localStorage.getItem(KEY))}catch{}let had=false;try{had=load(s)}catch{}parks();search(had&&!!ST.T);$('sv').textContent='Your dates, trip and museum picks are remembered in this browser.'};
+  window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data);
+  document.fonts?.ready.then(draw)
+}).catch(()=>{$('tot').innerHTML='<b>The schedule didn\'t load</b>Reload the page to try again.'});
+}
+</script>
+</body>
+</html>

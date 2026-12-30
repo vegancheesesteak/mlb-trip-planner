@@ -1,0 +1,8 @@
+{
+  "season": 2027,
+  "pulled": "2026-11-21",
+  "source": "MLB Stats API",
+  "url": "https://statsapi.mlb.com/api/v1/schedule",
+  "games": 2430,
+  "tbd": 595
+}

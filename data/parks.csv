@@ -1,0 +1,32 @@
+venue_id,team_id,label,team,park_code,team_code,city,venue,timezone,lat,lon,home_default
+1,108,Los Angeles Angels,Los Angeles Angels,LAA,LAA,Anaheim,Angel Stadium,America/Los_Angeles,33.8003,-117.8827,True
+2,110,Baltimore Orioles,Baltimore Orioles,BAL,BAL,Baltimore,Oriole Park at Camden Yards,America/New_York,39.2838,-76.6217,True
+3,111,Boston Red Sox,Boston Red Sox,BOS,BOS,Boston,Fenway Park,America/New_York,42.3467,-71.0972,True
+4,145,Chicago White Sox,Chicago White Sox,CWS,CWS,Chicago (South),Rate Field,America/Chicago,41.83,-87.6339,True
+5,114,Cleveland Guardians,Cleveland Guardians,CLE,CLE,Cleveland,Progressive Field,America/New_York,41.4962,-81.6852,True
+7,118,Kansas City Royals,Kansas City Royals,KC,KC,Kansas City,Kauffman Stadium,America/Chicago,39.0517,-94.4803,True
+12,139,Tampa Bay Rays,Tampa Bay Rays,TB,TB,St. Petersburg,Tropicana Field,America/New_York,27.7682,-82.6534,True
+14,141,Toronto Blue Jays,Toronto Blue Jays,TOR,TOR,Toronto,Rogers Centre,America/Toronto,43.6414,-79.3894,True
+15,109,Arizona Diamondbacks,Arizona Diamondbacks,ARI,ARI,Phoenix,Chase Field,America/Phoenix,33.4455,-112.0667,True
+17,112,Chicago Cubs,Chicago Cubs,CHC,CHC,Chicago (North),Wrigley Field,America/Chicago,41.9484,-87.6553,True
+19,115,Colorado Rockies,Colorado Rockies,COL,COL,Denver,Coors Field,America/Denver,39.7559,-104.9942,True
+22,119,Los Angeles Dodgers,Los Angeles Dodgers,LAD,LAD,Los Angeles,UNIQLO Field at Dodger Stadium,America/Los_Angeles,34.0739,-118.24,True
+31,134,Pittsburgh Pirates,Pittsburgh Pirates,PIT,PIT,Pittsburgh,PNC Park,America/New_York,40.4469,-80.0057,True
+32,158,Milwaukee Brewers,Milwaukee Brewers,MIL,MIL,Milwaukee,American Family Field,America/Chicago,43.028,-87.9712,True
+680,136,Seattle Mariners,Seattle Mariners,SEA,SEA,Seattle,T-Mobile Park,America/Los_Angeles,47.5914,-122.3325,True
+2392,117,Houston Astros,Houston Astros,HOU,HOU,Houston,Daikin Park,America/Chicago,29.7573,-95.3555,True
+2394,116,Detroit Tigers,Detroit Tigers,DET,DET,Detroit,Comerica Park,America/Detroit,42.339,-83.0485,True
+2395,137,San Francisco Giants,San Francisco Giants,SF,SF,San Francisco,Oracle Park,America/Los_Angeles,37.7786,-122.3893,True
+2529,133,Athletics (Sacramento),Athletics,ATH,ATH,Sacramento,Sutter Health Park,America/Los_Angeles,38.5804,-121.5138,True
+2602,113,Cincinnati Reds,Cincinnati Reds,CIN,CIN,Cincinnati,Great American Ball Park,America/New_York,39.0979,-84.5066,True
+2680,135,San Diego Padres,San Diego Padres,SD,SD,San Diego,Petco Park,America/Los_Angeles,32.7076,-117.157,True
+2681,143,Philadelphia Phillies,Philadelphia Phillies,PHI,PHI,Philadelphia,Citizens Bank Park,America/New_York,39.9061,-75.1665,True
+2889,138,St. Louis Cardinals,St. Louis Cardinals,STL,STL,St. Louis,Busch Stadium,America/Chicago,38.6226,-90.1928,True
+3289,121,New York Mets,New York Mets,NYM,NYM,New York (Queens),Citi Field,America/New_York,40.7571,-73.8458,True
+3309,120,Washington Nationals,Washington Nationals,WSH,WSH,Washington,Nationals Park,America/New_York,38.873,-77.0074,True
+3312,142,Minnesota Twins,Minnesota Twins,MIN,MIN,Minneapolis,Target Field,America/Chicago,44.9817,-93.2776,True
+3313,147,New York Yankees,New York Yankees,NYY,NYY,New York (Bronx),Yankee Stadium,America/New_York,40.8296,-73.9262,True
+4169,146,Miami Marlins,Miami Marlins,MIA,MIA,Miami,loanDepot park,America/New_York,25.7781,-80.2197,True
+4705,144,Atlanta Braves,Atlanta Braves,ATL,ATL,Atlanta,Truist Park,America/New_York,33.8907,-84.4677,True
+5325,140,Texas Rangers,Texas Rangers,TEX,TEX,"Arlington, TX",Globe Life Field,America/Chicago,32.7473,-97.0842,True
+5355,133,Athletics (Las Vegas),Athletics,LV,ATH,Las Vegas,Las Vegas Ballpark,America/Los_Angeles,36.152,-115.33,False
